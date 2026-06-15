@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bowling API Tester</title>
+
+  <style>
+    
+    body {
+      font-family: Arial;
+      max-width: 900px;
+      margin: 40px auto;
+      background: #f7f7f7;
+    }
+
+    .card {
+      background: white;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    button {
+      margin: 4px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    textarea {
+      width: 100%;
+      font-family: monospace;
+    }
+
+    pre {
+      background: #111;
+      color: #0f0;
+      padding: 12px;
+      overflow: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🎳 Bowling API Tester</h2>
+
+<!-- TESTS -->
+<div class="card">
+  <h3>Possible cases</h3>
+
+  <button onclick="setPayload(perfectGame())">Perfect 300</button>
+  <button onclick="setPayload(allSpares())">All spares (150)</button>
+  <button onclick="setPayload(simpleGame())">Simple game</button>
+  <button onclick="setPayload(invalidRoll())">Roll > 10</button>
+  <button onclick="setPayload(negativeRoll())">Negative roll</button>
+  <button onclick="setPayload(emptyBody())">Empty</button>
+  <button onclick="setPayload(invalidJson())">Broken JSON</button>
+  <button onclick="setPayload(nullRolls())">Null rolls</button>
+  <button onclick="setPayload(lateStrike())">Late strikes</button>
+  <button onclick="setPayload(lastSpare())">Last frame spare</button>
+  <button onclick="setPayload(extraRolls())">Extra rolls</button>
+</div>
+
+<!-- PAYLOAD -->
+<div class="card">
+  <h3>Payload</h3>
+
+  <textarea id="payload" rows="10">
+{
+  "rolls": [10, 0, 7, 3, 5, 2]
+}
+  </textarea>
+
+  <button onclick="send()">Send request</button>
+  <button onclick="clearPayload()">Clear</button>
+</div>
+
+<!-- RESPONSE -->
+<div class="card">
+  <h3>Response</h3>
+  <pre id="output">waiting...</pre>
+</div>
+
+<script>
+const API_URL = "https://bowling-game-scoreboard-967396131965.southamerica-east1.run.app/api/bowling/score";
+
+/* =========================
+   VALID CASES
+========================= */
+
+function perfectGame() {
+  return JSON.stringify({ rolls: Array(12).fill(10) }, null, 2);
+}
+
+function allSpares() {
+  return JSON.stringify({ rolls: Array(21).fill(5) }, null, 2);
+}
+
+function simpleGame() {
+  return JSON.stringify({ rolls: [1,2,3,4,5,4,3,2,1,0] }, null, 2);
+}
+
+/* =========================
+   INVALID CASES
+========================= */
+
+function invalidRoll() {
+  return JSON.stringify({ rolls: [11,0,5,2] }, null, 2);
+}
+
+function negativeRoll() {
+  return JSON.stringify({ rolls: [-1,5,3] }, null, 2);
+}
+
+function nullRolls() {
+  return JSON.stringify({ rolls: null }, null, 2);
+}
+
+function invalidJson() {
+  return "{ rolls: [10, ] }";
+}
+
+function emptyBody() {
+  return "";
+}
+
+/* =========================
+   EDGE CASES
+========================= */
+
+function lateStrike() {
+  return JSON.stringify({
+    rolls: [0,0,0,0,0,0,0,0,0,0,10,10]
+  }, null, 2);
+}
+
+function lastSpare() {
+  return JSON.stringify({
+    rolls: [0,0,0,0,0,0,0,0,0,7,3,5]
+  }, null, 2);
+}
+
+function extraRolls() {
+  return JSON.stringify({
+    rolls: Array(20).fill(10)
+  }, null, 2);
+}
+
+/* =========================
+   UI HELPERS
+========================= */
+
+function setPayload(value) {
+  document.getElementById("payload").value = value;
+}
+
+function clearPayload() {
+  document.getElementById("payload").value = "";
+}
+
+/* =========================
+   API CALL
+========================= */
+
+async function send() {
+  const output = document.getElementById("output");
+  const payload = document.getElementById("payload").value;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: payload
+    });
+
+    const text = await res.text();
+
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      output.textContent =
+        "STATUS: " + res.status + "\n\n" + text;
+      return;
+    }
+
+    // formatado bonito
+    output.textContent =
+      "STATUS: " + res.status + "\n\n" +
+      "MESSAGE: " + (json.message ?? "no message") + "\n" +
+      "SUCCESS: " + (json.success ?? "n/a") + "\n" +
+      "SCORE: " + (json.data?.score ?? "n/a") + "\n\n" +
+      "RAW:\n" + JSON.stringify(json, null, 2);
+
+  } catch (err) {
+    output.textContent = "ERROR: " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
