@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "izabella-project"
+  },
+  "targets": {
+    "izabella-project": {
+      "hosting": {
+        "prod": [
+          "bowling-game-scoreboard"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

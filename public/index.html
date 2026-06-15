@@ -45,7 +45,7 @@
 
 <h2>🎳 Bowling API Tester</h2>
 
-<!-- TESTS -->
+
 <div class="card">
   <h3>Possible cases</h3>
 
@@ -62,7 +62,7 @@
   <button onclick="setPayload(extraRolls())">Extra rolls</button>
 </div>
 
-<!-- PAYLOAD -->
+
 <div class="card">
   <h3>Payload</h3>
 
@@ -76,7 +76,7 @@
   <button onclick="clearPayload()">Clear</button>
 </div>
 
-<!-- RESPONSE -->
+
 <div class="card">
   <h3>Response</h3>
   <pre id="output">waiting...</pre>
@@ -85,25 +85,25 @@
 <script>
 const API_URL = "https://bowling-game-scoreboard-967396131965.southamerica-east1.run.app/api/bowling/score";
 
-/* =========================
-   VALID CASES
-========================= */
 
 function perfectGame() {
   return JSON.stringify({ rolls: Array(12).fill(10) }, null, 2);
 }
+
 
 function allSpares() {
   return JSON.stringify({ rolls: Array(21).fill(5) }, null, 2);
 }
 
 function simpleGame() {
-  return JSON.stringify({ rolls: [1,2,3,4,5,4,3,2,1,0] }, null, 2);
+  // Gera [1,2, 1,2, 1,2, 1,2, 1,2, 1,2, 1,2, 1,2, 1,2, 1,2] (20 jogadas)
+  const rolls = [];
+  for (let i = 0; i < 10; i++) {
+    rolls.push(1, 2);
+  }
+  return JSON.stringify({ rolls: rolls }, null, 2);
 }
 
-/* =========================
-   INVALID CASES
-========================= */
 
 function invalidRoll() {
   return JSON.stringify({ rolls: [11,0,5,2] }, null, 2);
@@ -125,31 +125,24 @@ function emptyBody() {
   return "";
 }
 
-/* =========================
-   EDGE CASES
-========================= */
 
 function lateStrike() {
-  return JSON.stringify({
-    rolls: [0,0,0,0,0,0,0,0,0,0,10,10]
-  }, null, 2);
+  const rolls = Array(18).fill(0); // Frames 1 ao 9 vazios
+  rolls.push(10, 10, 10);          // Frame 10: Três Strikes
+  return JSON.stringify({ rolls: rolls }, null, 2);
 }
 
+
 function lastSpare() {
-  return JSON.stringify({
-    rolls: [0,0,0,0,0,0,0,0,0,7,3,5]
-  }, null, 2);
+  const rolls = Array(18).fill(0); // Frames 1 ao 9 vazios
+  rolls.push(7, 3, 5);             // Frame 10: Spare e bola extra
+  return JSON.stringify({ rolls: rolls }, null, 2);
 }
 
 function extraRolls() {
-  return JSON.stringify({
-    rolls: Array(20).fill(10)
-  }, null, 2);
+  return JSON.stringify({ rolls: Array(20).fill(10) }, null, 2);
 }
 
-/* =========================
-   UI HELPERS
-========================= */
 
 function setPayload(value) {
   document.getElementById("payload").value = value;
@@ -159,9 +152,6 @@ function clearPayload() {
   document.getElementById("payload").value = "";
 }
 
-/* =========================
-   API CALL
-========================= */
 
 async function send() {
   const output = document.getElementById("output");
@@ -187,7 +177,6 @@ async function send() {
       return;
     }
 
-    // formatado bonito
     output.textContent =
       "STATUS: " + res.status + "\n\n" +
       "MESSAGE: " + (json.message ?? "no message") + "\n" +
